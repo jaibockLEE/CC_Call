@@ -1,0 +1,651 @@
+<title>CC_Call Build Pack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@500;700&display=swap">
+<style>
+/* Layout: bench notebook. Sticky tab strip, one column of sections, wide diagrams scroll inside their own frame.
+   Copper = phone side (primary, line-referenced). Teal = Pi side (secondary, isolated). */
+:root{
+  --bg:#F3F5F4; --surface:#FFFFFF; --fg:#17201D; --muted:#5A6561; --line:#D3DBD8;
+  --accent:#0E6B63; --copper:#A3501F; --pri-bg:#F7EBE2; --sec-bg:#E2F0ED; --wire:#26302C; --chip:#E9EEEC;
+  --f-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --f-kr:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101614; --surface:#171F1C; --fg:#E5ECE9; --muted:#97A39E; --line:#2B3632;
+  --accent:#4DBFB1; --copper:#E38C57; --pri-bg:#2B1F18; --sec-bg:#12292A; --wire:#D3DCD8; --chip:#212B28; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101614; --surface:#171F1C; --fg:#E5ECE9; --muted:#97A39E; --line:#2B3632;
+  --accent:#4DBFB1; --copper:#E38C57; --pri-bg:#2B1F18; --sec-bg:#12292A; --wire:#D3DCD8; --chip:#212B28; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-sans);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:20px 14px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+h1{font-size:1.5rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 small{font-family:var(--f-mono);font-size:.75rem;font-weight:500;color:var(--muted);margin-left:8px;letter-spacing:0}
+.sub{color:var(--muted);margin:0;font-size:.9rem}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;padding:12px 12px 10px;color:var(--muted);text-decoration:none;font-weight:500;font-size:.92rem;border-bottom:2px solid transparent}
+nav.tabs a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}
+nav.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main .wrap{padding-block:24px 64px;display:grid;gap:28px}
+section.view{display:grid;gap:22px}
+h2{font-size:1.2rem;margin:0;text-wrap:balance}
+h3{font-size:1rem;margin:0 0 6px;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.block{display:grid;gap:10px;min-width:0}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.warn{border-left:4px solid var(--copper);background:var(--pri-bg);padding:12px 14px;border-radius:4px;max-width:72ch}
+.warn strong{color:var(--copper)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.92rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+pre{font-family:var(--f-mono);font-size:.82rem;background:var(--chip);padding:12px;border-radius:6px;overflow-x:auto;margin:0}
+.diagram{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px}
+.diagram svg{display:block;min-width:640px;width:100%;height:auto}
+.hint{font-size:.8rem;color:var(--muted)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.7rem;padding:1px 6px;border-radius:3px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.m{background:var(--sec-bg);color:var(--accent)}
+.tag.p{background:var(--pri-bg);color:var(--copper)}
+/* caption mock */
+.caption{background:#0B0F0E;color:#F2F5F4;border-radius:10px;padding:18px 20px;font-family:var(--f-kr);display:grid;gap:6px;max-width:560px;border:6px solid #2A302E}
+.caption .old{font-size:1.3rem;color:#9AA6A1}
+.caption .final{font-size:1.75rem;font-weight:700}
+.caption .partial{font-size:1.75rem;font-weight:700;color:#7E8C87}
+.caption .bar{display:flex;justify-content:space-between;font-size:.8rem;color:#7E8C87;font-family:var(--f-mono)}
+/* checklist */
+.parts td.chk{width:34px}
+.parts input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.parts tr.done td:not(.chk){color:var(--muted);text-decoration:line-through}
+.progress{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.progress .meter{flex:1;min-width:160px;height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
+.progress .meter span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+button.ghost{font:inherit;font-size:.82rem;background:none;border:1px solid var(--line);color:var(--muted);padding:4px 10px;border-radius:4px;cursor:pointer}
+button.ghost:focus-visible{outline:2px solid var(--accent)}
+ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.phase{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:18px;min-width:0}
+.phase-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.phase-head .cost{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.phase .done-when{font-size:.9rem;border-left:3px solid var(--accent);padding:4px 0 4px 10px;max-width:70ch}
+.parts tr.sub td{font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--chip)}
+#phase-sum tr.cur td{background:var(--sec-bg)}
+/* SVG */
+svg .w{stroke:var(--wire);stroke-width:2;fill:none}
+svg .wp{stroke:var(--copper);stroke-width:2.2;fill:none}
+svg .ws{stroke:var(--accent);stroke-width:2.2;fill:none}
+svg .wd{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+svg .box{fill:var(--surface);stroke:var(--wire);stroke-width:1.5}
+svg .boxd{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+svg .boxa{fill:var(--sec-bg);stroke:var(--accent);stroke-width:1.8}
+svg .zp{fill:var(--pri-bg);stroke:none}
+svg .zs{fill:var(--sec-bg);stroke:none}
+svg .gap{fill:none;stroke:var(--copper);stroke-width:1.2;stroke-dasharray:4 4}
+svg .dot{fill:var(--wire);stroke:none}
+svg .fillw{fill:var(--wire);stroke:none}
+svg .hole{fill:var(--surface);stroke:var(--wire);stroke-width:1.8}
+svg text{fill:var(--fg);font-family:var(--f-sans);font-size:13px}
+svg text.t{font-weight:600;font-size:14px}
+svg text.s{fill:var(--muted);font-size:11.5px}
+svg text.m{font-family:var(--f-mono);font-size:11.5px}
+svg text.zl{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em}
+svg text.cp{fill:var(--copper)} svg text.ca{fill:var(--accent)}
+@media (max-width:520px){h1{font-size:1.3rem}.caption .final,.caption .partial{font-size:1.4rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <h1>CC_Call <small>PoC v0.1 · Korean captions · offline</small></h1>
+  <p class="sub">Live Hangul captions for a corded landline in Seoul, plus a cell-phone input.</p>
+</div></header>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a href="#overview">Overview</a>
+  <a href="#wiring">Wiring</a>
+  <a href="#schematics">Schematics</a>
+  <a href="#parts">Parts list</a>
+  <a href="#bringup">Bring-up</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- ============ OVERVIEW ============ -->
+<section class="view" id="v-overview">
+  <div class="block">
+    <span class="eyebrow">What it does</span>
+    <h2>A caption box for Halmeoni and Harabeoji's phone</h2>
+    <p>The box taps the audio in the handset cord. It runs speech recognition on a Raspberry Pi 5 with no internet connection and shows what the other person says in large Hangul. A switch on the board changes the input to a cell phone with wired earbuds.</p>
+  </div>
+
+  <div class="caption" aria-label="Example of the caption screen">
+    <div class="bar"><span>● 통화 중 · HANDSET</span><span>0.4 s</span></div>
+    <div class="old">할머니, 잘 지내셨어요?</div>
+    <div class="final">저 다음 주 토요일에 서울 가요.</div>
+    <div class="partial">공항에서 바로 갈게요</div>
+  </div>
+  <p class="hint">Mock-up of the caption screen. Gray text is a live partial guess that turns white once the sentence is final.</p>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>Decisions so far</h3>
+      <dl class="kv">
+        <dt>Language</dt><dd>Korean captions only (translation later)</dd>
+        <dt>Audio tap</dt><dd>Handset cord, transformer-isolated</dd>
+        <dt>Second input</dt><dd>Cell phone over Bluetooth (wired TRRS as fallback)</dd>
+        <dt>Compute</dt><dd>Your PC for bench testing, then a Raspberry Pi 5 4 GB</dd>
+        <dt>ASR</dt><dd>Hybrid: SenseVoice live text, corrected by Whisper small (all offline). 0% errors on the reading test</dd>
+        <dt>Display</dt><dd>Raspberry Pi Touch Display 2, 7-inch, built in</dd>
+      </dl>
+    </div>
+    <div class="panel">
+      <h3>Why the handset cord</h3>
+      <p>The handset cord is low voltage and never touches the phone network. The earpiece pair carries mostly the caller's voice and the mic pair carries your grandparents' voice, so the two sides arrive on separate stereo channels (L and R).</p>
+    </div>
+    <div class="panel">
+      <h3>Latency target</h3>
+      <table>
+        <tr><td>Capture buffer</td><td class="num">20–40 ms</td></tr>
+        <tr><td>Voice detector reacts</td><td class="num">~300 ms</td></tr>
+        <tr><td>Live text refresh</td><td class="num">every ~0.4–0.7 s</td></tr>
+        <tr><td><strong>First words on screen (measured on PC)</strong></td><td class="num"><strong>~0.7 s</strong></td></tr>
+        <tr><td>Line final after the speaker pauses</td><td class="num">~1 s</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Korea notes</h3>
+      <p>Korea uses 220 V at 60 Hz with Type C/F plugs. The Pi's 27 W supply accepts 100–240 V, so only a plug adapter is needed. Phone audio is narrowband (8 kHz), so test accuracy with real phone audio early.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WIRING ============ -->
+<section class="view" id="v-wiring" hidden>
+  <div class="block">
+    <span class="eyebrow">System wiring</span>
+    <h2>How everything connects</h2>
+    <p>On the US test bench, a loop box stands in for the phone line. In Seoul, the wall jack replaces the loop box and Phone A, and everything else stays the same.</p>
+  </div>
+  <div class="diagram">
+  <svg viewBox="0 0 900 500" role="img" aria-label="System wiring block diagram">
+    <!-- top row -->
+    <rect class="boxd" x="20" y="40" width="170" height="64" rx="6"/>
+    <text class="t" x="34" y="66">Loop box</text>
+    <text class="s" x="34" y="86">US test only · Seoul: wall jack</text>
+    <rect class="box" x="240" y="40" width="150" height="64" rx="6"/>
+    <text class="t" x="254" y="66">Phone B base</text>
+    <text class="s" x="254" y="86">"grandparents' phone"</text>
+    <rect class="boxa" x="440" y="40" width="200" height="180" rx="8"/>
+    <text class="t" x="456" y="66">TAP BOARD</text>
+    <text class="s" x="456" y="88">4 × 600:600 transformers</text>
+    <text class="s" x="456" y="106">pass-through, works if Pi is off</text>
+    <text class="m" x="456" y="140">S1: HANDSET ⇄ CELL</text>
+    <text class="m" x="456" y="160">RV1 / RV2 level trim</text>
+    <rect class="box" x="740" y="40" width="140" height="64" rx="6"/>
+    <text class="t" x="754" y="66">Handset</text>
+    <text class="s" x="754" y="86">original coiled cord</text>
+    <!-- coupler -->
+    <rect class="fillw" x="682" y="64" width="16" height="16" rx="2"/>
+    <!-- lines top -->
+    <path class="wp" d="M190 72 H240"/>
+    <text class="s" x="196" y="64">RJ11</text>
+    <path class="wp" d="M390 72 H440"/>
+    <text class="s cp" x="394" y="64">CORD-A</text>
+    <path class="wp" d="M640 72 H682 M698 72 H740"/>
+    <text class="s cp" x="644" y="64">CORD-B</text>
+    <text class="s" x="660" y="98">4P4C coupler</text>
+    <!-- phone A -->
+    <rect class="boxd" x="20" y="150" width="170" height="56" rx="6"/>
+    <text class="t" x="34" y="174">Phone A · caller</text>
+    <text class="s" x="34" y="192">play Korean audio into it</text>
+    <path class="wd" d="M105 104 V150"/>
+    <!-- cell -->
+    <rect class="box" x="240" y="150" width="150" height="56" rx="6"/>
+    <text class="t" x="254" y="174">Cell phone</text>
+    <text class="s" x="254" y="192">Bluetooth → Pi, or TRRS</text>
+    <path class="wp" d="M390 178 H440"/>
+    <text class="s cp" x="394" y="170">TRRS</text>
+    <rect class="box" x="740" y="150" width="140" height="56" rx="6"/>
+    <text class="t" x="754" y="174">Earbuds + mic</text>
+    <text class="s" x="754" y="192">user listens here</text>
+    <path class="wp" d="M640 178 H740"/>
+    <text class="s cp" x="650" y="170">TRRS jack</text>
+    <!-- down to audio -->
+    <path class="ws" d="M540 220 V290"/>
+    <text class="s ca" x="550" y="248">RCA L = far end (caption this)</text>
+    <text class="s ca" x="550" y="266">RCA R = near end (reference)</text>
+    <rect class="box" x="440" y="290" width="200" height="56" rx="6"/>
+    <text class="t" x="456" y="314">Behringer UCA222</text>
+    <text class="s" x="456" y="332">USB stereo line-in</text>
+    <path class="w" d="M640 318 H740"/>
+    <text class="s" x="676" y="310">USB</text>
+    <rect class="box" x="740" y="290" width="140" height="56" rx="6"/>
+    <text class="t" x="754" y="314">Raspberry Pi 5</text>
+    <text class="s" x="754" y="332">4 GB · or your PC</text>
+    <path class="w" d="M810 346 V410"/>
+    <text class="s" x="818" y="384">DSI ribbon</text>
+    <rect class="box" x="740" y="410" width="140" height="56" rx="6"/>
+    <text class="t" x="754" y="434">Touch Display 2</text>
+    <text class="s" x="754" y="452">7-inch · 720×1280</text>
+    <rect class="box" x="440" y="410" width="200" height="56" rx="6"/>
+    <text class="t" x="456" y="434">27 W USB-C PSU</text>
+    <text class="s" x="456" y="452">100–240 V</text>
+    <path class="w" d="M640 438 H700 V334 H740"/>
+    <!-- legend -->
+    <path class="wp" d="M20 300 H60"/><text class="s" x="68" y="304">phone side (primary)</text>
+    <path class="ws" d="M20 326 H60"/><text class="s" x="68" y="330">isolated audio (secondary)</text>
+    <path class="w" d="M20 352 H60"/><text class="s" x="68" y="356">USB / power / video</text>
+    <path class="wd" d="M20 378 H60"/><text class="s" x="68" y="382">test bench only</text>
+  </svg>
+  </div>
+  <p class="hint">On a phone, swipe sideways inside the diagram.</p>
+
+  <div class="block">
+    <h3>Handset pass-through</h3>
+    <p>Cut a spare coiled handset cord in half and solder both halves to the board, straight through wire-for-wire. CORD-A plugs into the base. CORD-B plugs into the coupler, and the phone's original cord runs from the coupler to the handset.</p>
+    <div class="tbl"><table>
+      <tr><th>Pin (typical)</th><th>Pair</th><th>Tap</th><th>Check with meter</th></tr>
+      <tr><td class="mono">1 &amp; 4</td><td>Microphone</td><td><span class="tag">CH2</span> near end</td><td>~1 kΩ or erratic; a few V DC during a call</td></tr>
+      <tr><td class="mono">2 &amp; 3</td><td>Earpiece</td><td><span class="tag m">CH1</span> far end</td><td>100–300 Ω steady; ~0 V DC</td></tr>
+    </table></div>
+    <p class="hint">The pinout varies by phone model, so always measure first. Coiled cords are wired mirror-image. If the caller can't hear you after the splice, swap the two mic wires on CORD-B.</p>
+  </div>
+
+  <div class="block">
+    <h3>Cell pass-through (CTIA standard)</h3>
+    <div class="tbl"><table>
+      <tr><th>Contact</th><th>Signal</th><th>Tap</th></tr>
+      <tr><td class="mono">Tip</td><td>Left audio</td><td><span class="tag m">CH3</span> HOT, far end</td></tr>
+      <tr><td class="mono">Ring 1</td><td>Right audio</td><td>passed through only</td></tr>
+      <tr><td class="mono">Ring 2</td><td>Ground</td><td>CH3 and CH4 COLD</td></tr>
+      <tr><td class="mono">Sleeve</td><td>Mic</td><td><span class="tag">CH4</span> HOT, near end</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ SCHEMATICS ============ -->
+<section class="view" id="v-schematics" hidden>
+  <div class="warn"><strong>Isolation rule.</strong> Nothing on the copper (phone) side may connect to the teal (Pi / AGND) side. Inside a corded phone, the handset circuit can sit at line voltage. On perfboard, leave at least 2 empty hole columns (~5 mm) under the transformers, and cut any strip traces that cross the gap.</div>
+
+  <div class="block">
+    <span class="eyebrow">Tap board · 1 of 3</span>
+    <h2>Tap channel (build 4)</h2>
+    <p>Each channel bridges a wire pair through resistors and a DC-blocking capacitor into a 1:1 transformer. On the Pi side, two diodes clamp the signal to about ±0.6 V and a 10 k resistor keeps the transformer loaded.</p>
+  </div>
+  <div class="diagram">
+  <svg viewBox="0 0 760 290" role="img" aria-label="Tap channel schematic">
+    <rect class="zp" x="10" y="20" width="340" height="250" rx="6"/>
+    <rect class="zs" x="410" y="20" width="340" height="250" rx="6"/>
+    <path class="gap" d="M350 20 V270 M410 20 V270"/>
+    <text class="zl cp" x="22" y="40">PHONE SIDE · PRIMARY</text>
+    <text class="zl ca" x="422" y="40">PI SIDE · SECONDARY · AGND</text>
+    <text class="s cp" x="352" y="262" font-size="10">≥5 mm gap</text>
+    <!-- HOT -->
+    <circle class="hole" cx="30" cy="80" r="5"/><text class="t" x="22" y="66">HOT</text>
+    <path class="w" d="M35 80 H70"/>
+    <polyline class="w" points="70,80 76,80 79,72 85,88 91,72 97,88 103,72 106,80 112,80"/>
+    <text class="m" x="78" y="64">R1</text>
+    <path class="w" d="M112 80 H150"/>
+    <path class="w" d="M150 66 V94 M158 66 V94" stroke-width="3"/>
+    <text class="m" x="140" y="58">C1 1µF</text>
+    <path class="w" d="M158 80 H368 V110"/>
+    <!-- COLD -->
+    <circle class="hole" cx="30" cy="220" r="5"/><text class="t" x="22" y="248">COLD</text>
+    <path class="w" d="M35 220 H70"/>
+    <polyline class="w" points="70,220 76,220 79,212 85,228 91,212 97,228 103,212 106,220 112,220"/>
+    <text class="m" x="78" y="246">R2</text>
+    <path class="w" d="M112 220 H368 V190"/>
+    <!-- transformer -->
+    <path class="w" d="M368 110 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20"/>
+    <path class="w" d="M377 104 V196 M383 104 V196"/>
+    <path class="w" d="M392 110 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20"/>
+    <text class="m" x="256" y="155">T 600:600</text>
+    <!-- secondary rails -->
+    <path class="w" d="M392 110 V80 H700"/>
+    <path class="w" d="M392 190 V220 H700"/>
+    <circle class="hole" cx="705" cy="80" r="5"/><text class="t" x="640" y="66">CHx_OUT</text>
+    <circle class="hole" cx="705" cy="220" r="5"/><text class="t" x="660" y="248">AGND</text>
+    <!-- D1 down -->
+    <path class="w" d="M480 80 V140 M480 156 V220"/>
+    <polygon class="fillw" points="471,140 489,140 480,156"/>
+    <path class="w" d="M471 156 H489"/>
+    <text class="m" x="440" y="152">D1</text>
+    <!-- D2 up -->
+    <path class="w" d="M540 80 V144 M540 160 V220"/>
+    <polygon class="fillw" points="531,160 549,160 540,144"/>
+    <path class="w" d="M531 144 H549"/>
+    <text class="m" x="554" y="152">D2</text>
+    <text class="s" x="466" y="196">1N4148 ×2</text>
+    <!-- R3 vertical -->
+    <path class="w" d="M630 80 V118"/>
+    <polyline class="w" points="630,118 630,122 622,126 638,132 622,138 638,144 622,150 630,154 630,158"/>
+    <path class="w" d="M630 158 V220"/>
+    <text class="m" x="644" y="142">R3 10k</text>
+    <circle class="dot" cx="480" cy="80" r="3.5"/><circle class="dot" cx="540" cy="80" r="3.5"/><circle class="dot" cx="630" cy="80" r="3.5"/>
+    <circle class="dot" cx="480" cy="220" r="3.5"/><circle class="dot" cx="540" cy="220" r="3.5"/><circle class="dot" cx="630" cy="220" r="3.5"/>
+  </svg>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Ch</th><th>Source</th><th>HOT</th><th>COLD</th><th>R1, R2</th><th>Role</th></tr>
+    <tr><td class="mono">CH1</td><td>Handset earpiece</td><td>ear wire A</td><td>ear wire B</td><td class="mono">2.2 kΩ</td><td><span class="tag m">far end</span></td></tr>
+    <tr><td class="mono">CH2</td><td>Handset mic</td><td>mic wire A</td><td>mic wire B</td><td class="mono">10 kΩ</td><td><span class="tag">near end</span></td></tr>
+    <tr><td class="mono">CH3</td><td>Cell headset L</td><td>Tip</td><td>Ring 2</td><td class="mono">2.2 kΩ</td><td><span class="tag m">far end</span></td></tr>
+    <tr><td class="mono">CH4</td><td>Cell headset mic</td><td>Sleeve</td><td>Ring 2</td><td class="mono">10 kΩ</td><td><span class="tag">near end</span></td></tr>
+  </table></div>
+  <p class="hint">The mic channels use 10 kΩ so the tap doesn't load the microphone and the caller still hears your grandparents at full volume. C1 is a non-polarized film capacitor rated 100 V or more.</p>
+
+  <div class="block">
+    <span class="eyebrow">Tap board · 2 of 3</span>
+    <h2>Source select and level</h2>
+    <p>S1 is a DPDT toggle on the Pi side, so it switches only isolated signals. Position 1 selects the handset and position 2 selects the cell phone. Each output goes through a 10 k trimmer and a 1 k series resistor to an RCA lead.</p>
+  </div>
+  <div class="diagram">
+  <svg viewBox="0 0 760 330" role="img" aria-label="Source selector and level trim schematic">
+    <rect class="zs" x="10" y="10" width="740" height="310" rx="6"/>
+    <g id="row">
+      <text class="m" x="24" y="54">CH1_OUT handset ear</text>
+      <text class="m" x="24" y="104">CH3_OUT cell L</text>
+      <path class="w" d="M180 50 H226 M180 100 H226"/>
+      <circle class="hole" cx="230" cy="50" r="4"/><circle class="hole" cx="230" cy="100" r="4"/>
+      <text class="s" x="236" y="42">1</text><text class="s" x="236" y="118">2</text>
+      <circle class="dot" cx="292" cy="75" r="4"/>
+      <path class="w" d="M292 75 L236 53"/>
+      <path class="w" d="M292 75 H340 V30 H440 V44"/>
+      <polyline class="w" points="440,44 440,48 432,52 448,58 432,64 448,70 432,76 448,82 432,88 440,92 440,96"/>
+      <path class="w" d="M440 96 V122"/>
+      <path class="w" d="M428 122 H452 M432 128 H448 M436 134 H444"/>
+      <path class="w" d="M478 70 H452"/>
+      <polygon class="fillw" points="450,70 460,65 460,75"/>
+      <text class="m" x="456" y="40">RV1 10k</text>
+      <path class="w" d="M478 70 H500"/>
+      <polyline class="w" points="500,70 506,70 509,62 515,78 521,62 527,78 533,62 536,70 542,70"/>
+      <text class="m" x="504" y="54">R4 1k</text>
+      <path class="w" d="M542 70 H640"/>
+      <circle class="hole" cx="646" cy="70" r="6"/>
+      <text class="t" x="660" y="66">RCA L</text>
+      <text class="s" x="660" y="84">far end</text>
+    </g>
+    <!-- row 2 -->
+    <text class="m" x="24" y="214">CH2_OUT handset mic</text>
+    <text class="m" x="24" y="264">CH4_OUT cell mic</text>
+    <path class="w" d="M180 210 H226 M180 260 H226"/>
+    <circle class="hole" cx="230" cy="210" r="4"/><circle class="hole" cx="230" cy="260" r="4"/>
+    <text class="s" x="236" y="202">1</text><text class="s" x="236" y="278">2</text>
+    <circle class="dot" cx="292" cy="235" r="4"/>
+    <path class="w" d="M292 235 L236 213"/>
+    <path class="w" d="M292 235 H340 V190 H440 V204"/>
+    <polyline class="w" points="440,204 440,208 432,212 448,218 432,224 448,230 432,236 448,242 432,248 440,252 440,256"/>
+    <path class="w" d="M440 256 V282"/>
+    <path class="w" d="M428 282 H452 M432 288 H448 M436 294 H444"/>
+    <path class="w" d="M478 230 H452"/>
+    <polygon class="fillw" points="450,230 460,225 460,235"/>
+    <text class="m" x="456" y="200">RV2 10k</text>
+    <path class="w" d="M478 230 H500"/>
+    <polyline class="w" points="500,230 506,230 509,222 515,238 521,222 527,238 533,222 536,230 542,230"/>
+    <text class="m" x="504" y="214">R5 1k</text>
+    <path class="w" d="M542 230 H640"/>
+    <circle class="hole" cx="646" cy="230" r="6"/>
+    <text class="t" x="660" y="226">RCA R</text>
+    <text class="s" x="660" y="244">near end</text>
+    <!-- ganged -->
+    <path class="wd" d="M266 66 V226"/>
+    <text class="s" x="190" y="160">S1 DPDT · poles move together</text>
+    <text class="s" x="560" y="300">RCA shields → AGND · grounds = AGND</text>
+  </svg>
+  </div>
+  <p class="hint">Start with both trimmers at the middle and adjust while watching the levels during a call (see Bring-up).</p>
+
+  <div class="block">
+    <span class="eyebrow">Test bench · 3 of 3</span>
+    <h2>Loop box</h2>
+    <p>Wire the two corded phones in series with a 12 V adapter so they can talk to each other without a landline. It doesn't ring, so just pick up both handsets. Polarity doesn't matter because modern phones contain a bridge rectifier.</p>
+  </div>
+  <div class="diagram">
+  <svg viewBox="0 0 700 250" role="img" aria-label="Loop box schematic">
+    <rect class="box" x="20" y="60" width="120" height="140" rx="6"/>
+    <text class="t" x="34" y="92">12 V DC</text>
+    <text class="s" x="34" y="110">adapter, 1 A</text>
+    <text class="t" x="118" y="96">+</text><text class="t" x="120" y="180">−</text>
+    <path class="w" d="M140 90 H190"/>
+    <polyline class="w" points="190,90 196,90 199,82 205,98 211,82 217,98 223,82 226,90 232,90"/>
+    <text class="m" x="182" y="72">R1 100Ω 2W</text>
+    <path class="w" d="M232 90 H320"/>
+    <rect class="box" x="320" y="50" width="160" height="80" rx="6"/>
+    <text class="t" x="336" y="80">Phone A · caller</text>
+    <text class="s" x="336" y="100">line in (RJ11 center pair)</text>
+    <text class="s" x="326" y="122">red</text><text class="s" x="446" y="122">green</text>
+    <path class="w" d="M480 90 H580 V180 H480"/>
+    <rect class="box" x="320" y="140" width="160" height="80" rx="6"/>
+    <text class="t" x="336" y="170">Phone B · tapped</text>
+    <text class="s" x="336" y="190">line in (RJ11 center pair)</text>
+    <text class="s" x="326" y="212">green</text><text class="s" x="456" y="212">red</text>
+    <path class="w" d="M320 180 H140"/>
+    <text class="s" x="596" y="130">series loop</text>
+    <text class="s" x="596" y="146">20–40 mA</text>
+  </svg>
+  </div>
+  <p class="hint">If the phones stay dead or sound faint, change to a 24 V adapter and a 330 Ω 2 W resistor. Use the two center wires of each RJ11 cord, which are usually red and green.</p>
+</section>
+
+<!-- ============ PARTS ============ -->
+<section class="view" id="v-parts" hidden>
+  <div class="block">
+    <span class="eyebrow">Shopping list</span>
+    <h2>Parts by phase</h2>
+    <p>Buy one phase at a time. Each phase ends with a clear test, so you only spend more once the previous step works. Prices are rough late-2026 US estimates; check stock at your Micro Center before you go. Ticks are saved in this browser only.</p>
+    <div class="progress"><div class="meter"><span id="meter"></span></div><span id="count" class="mono">0 / 0</span><button class="ghost" id="reset" type="button">Clear ticks</button></div>
+  </div>
+  <div class="tbl"><table id="phase-sum"></table></div>
+  <div class="chips" role="group" aria-label="Show phase" id="chips"></div>
+  <div id="parts"></div>
+
+  <div class="block">
+    <span class="eyebrow">Options considered</span>
+    <h3>Compute options</h3>
+    <p>Pi prices rose several times in 2026 because of memory costs, but the 1 GB models stayed the same. Start on your PC at no cost and buy the box once captions work.</p>
+    <div class="tbl"><table>
+      <tr><th>Option</th><th class="num">~Price</th><th>Verdict</th></tr>
+      <tr><td>Your Windows PC</td><td class="num">$0</td><td><span class="tag m">bench phase</span> Run the whole PoC on it first</td></tr>
+      <tr><td><strong>Raspberry Pi 5, 1 GB</strong></td><td class="num">$45</td><td><span class="tag m">recommended</span> The streaming Korean model plus a lightweight UI fits on Pi OS Lite</td></tr>
+      <tr><td>Raspberry Pi 4, 1 GB</td><td class="num">$35</td><td>Cheapest Pi. Should still run in real time, with less headroom</td></tr>
+      <tr><td>Used mini PC (Lenovo Tiny, HP Mini, Dell Micro)</td><td class="num">$60–100</td><td>Much faster and ready for Whisper or translation. Bigger box</td></tr>
+      <tr><td>Old Android phone</td><td class="num">$0–40</td><td>Built-in screen, but mono input only and needs app work. Better for a v2</td></tr>
+      <tr><td>Pi 5 2 GB / 4 GB</td><td class="num">$77.50 / $85+</td><td><span class="tag p">skip</span> Not needed for Korean-only captions</td></tr>
+    </table></div>
+  </div>
+  <div class="block">
+    <h3>Display options</h3>
+    <p>A standalone box needs its own screen. Touch is optional, since the UI has only two controls (text size and clear), which could also be two push buttons.</p>
+    <div class="tbl"><table>
+      <tr><th>Option</th><th class="num">~Price</th><th>Verdict</th></tr>
+      <tr><td><strong>Pi Touch Display 2, 7-inch</strong></td><td class="num">$60</td><td><span class="tag m">recommended</span> Big enough for elderly eyes. One ribbon cable, powered from the Pi</td></tr>
+      <tr><td>Pi Touch Display 2, 5-inch</td><td class="num">$40</td><td>Budget pick with the same resolution. Fits about 10 large Hangul characters per line</td></tr>
+      <tr><td>Generic 7-inch HDMI + USB touch (1024×600)</td><td class="num">$30–45</td><td>Cheapest 7-inch. Extra cables, and driver quality varies</td></tr>
+      <tr><td>3.5-inch SPI TFT</td><td class="num">$15–20</td><td><span class="tag p">skip</span> Too small to read during a call</td></tr>
+    </table></div>
+  </div>
+  <p class="hint">To spend less: choose the 5-inch display (saves $20), skip the optional items, and build only the handset half of the tap board first (saves about $16).</p>
+</section>
+
+<!-- ============ BRING-UP ============ -->
+<section class="view" id="v-bringup" hidden>
+  <div class="block">
+    <span class="eyebrow">Build order</span>
+    <h2>Bring-up checks</h2>
+  </div>
+  <ol class="steps">
+    <li><strong>Phase 1 · PC.</strong> Install sherpa-onnx on your PC and run the Korean streaming model with a mic and WAV files. Test again with Korean audio resampled to 8 kHz to simulate phone audio. Then pair your phone with Windows Phone Link, take a call on the PC, and caption the PC's sound output.</li>
+    <li><strong>Phase 2 · Pi + Bluetooth.</strong> Flash Pi OS Lite (64-bit) with SSH enabled and install the same software. Set up the Pi as a Bluetooth hands-free device, pair your phone, and plug in the USB headset. Make a call and check that the Pi keeps up for 10 minutes. If call audio is choppy or missing, try the USB Bluetooth dongle.</li>
+    <li><strong>Phase 3 · Screen.</strong> Connect the Touch Display 2 ribbon, set the caption app to start at boot in fullscreen, and check that the text is readable at arm's length.</li>
+    <li><strong>Phase 4 · Loop box.</strong> Build it, plug in both phones, pick up both handsets, and check that you can hear each other.</li>
+    <li><strong>Find the handset pinout</strong> with the multimeter (see Wiring). Write down which wire color goes to which pin.</li>
+    <li><strong>Pass-throughs only.</strong> Solder CORD-A to CORD-B with no taps. Check that the phone still works in both directions.</li>
+    <li><strong>Add CH1 and CH2</strong>, then S1, the trimmers and the RCA leads. Check the levels as shown below.</li>
+    <li><strong>Add CH3 and CH4</strong> for the wired cell input, but only if Bluetooth fell short. Repeat the checks with S1 set to CELL.</li>
+    <li><strong>Captions end to end.</strong> Play Korean speech into Phone A and watch the captions appear.</li>
+    <li><strong>Phase 5 · Seoul.</strong> Close up the box, test it through the plug adapter, and copy the SD card image onto the spare card.</li>
+  </ol>
+  <pre>arecord -l          # find the UCA222 card number
+arecord -D plughw:1,0 -c 2 -r 48000 -f S16_LE -V stereo /dev/null   # live VU meter</pre>
+  <div class="tbl"><table>
+    <tr><th>Test</th><th>Expect</th></tr>
+    <tr><td>S1 = HANDSET, talk into Phone A</td><td>L moves strongly, R only a little (sidetone)</td></tr>
+    <tr><td>S1 = HANDSET, talk into Phone B</td><td>R moves strongly</td></tr>
+    <tr><td>S1 = CELL, play audio on the cell</td><td>L moves</td></tr>
+    <tr><td>S1 = CELL, speak into the earbud mic</td><td>R moves</td></tr>
+    <tr><td>Silence</td><td>No audible 60 Hz hum. If there is hum, look for a wire crossing the isolation gap.</td></tr>
+  </table></div>
+</section>
+
+</div></main>
+
+<script>
+// item: [name, qty, price, where, note]; {h:"..."} = sub-heading row
+const PHASES = [
+ {id:"p1",t:"PC software test",c:0,cost:"$0",
+  goal:"Get Korean captions working on your Windows PC with no new hardware. Start with a mic and WAV files. Then link your phone with Windows Phone Link, take a real call on the PC, and caption the call audio straight from the PC's sound output. Phone Link is the same Bluetooth hands-free idea the Pi uses in Phase 2.",
+  done:"A real phone call shows captions on the PC with under 1 second of delay.",
+  have:"Already have: your PC, any mic, and Phone Link (built into Windows). If your desktop has a blue rear line-in jack, that works too.",
+  items:[]},
+ {id:"p2",t:"Pi + Bluetooth cell input",c:112,cost:"~$112 (+ headset if you don't own one)",
+  goal:"Run the software on a Raspberry Pi 5 with no screen, and pair your cell phone to it over Bluetooth as a hands-free device, like a car kit. Call audio arrives digitally, so no audio interface is needed yet. Watch the captions from your PC over the network.",
+  done:"The phone pairs with the Pi, and a 10-minute call is captioned in real time while you talk and listen through the headset.",
+  have:"Reuse: your PC for setup over SSH. Any USB headset you already own works.",
+  items:[
+   {h:"Computer"},
+   ["Raspberry Pi 5, 4 GB",1,"$85+","MC","Needed for the Whisper hybrid engine (about 600 MB of models). A 1 GB Pi ($45) runs only the SenseVoice engine."],
+   ["Raspberry Pi 27 W USB-C power supply",1,"$12","MC","100–240 V, so it also works in Korea with a plug adapter."],
+   ["Raspberry Pi 5 Active Cooler",1,"$5","MC","Speech recognition keeps the CPU busy for the whole call."],
+   ["microSD card, 32–64 GB, A1 or A2",1,"$6–12","MC","A1 is fine: the model loads into RAM once, so the card is barely used during calls. Buy a name brand (SanDisk, Samsung, Kingston)."],
+   ["Micro-HDMI to HDMI cable (optional)",1,"$7","MC","Only for first-boot troubleshooting on a TV or monitor."],
+   {h:"Bluetooth call audio"},
+   ["USB headset with mic, or a USB speakerphone (skip if you own one)",1,"$15–60","MC","Over Bluetooth the call moves to the Pi, like a car kit, so you hear and talk through this. A captions-only test works without it."],
+   ["USB Bluetooth dongle (only if needed)",1,"$10–15","MC","Fallback if the Pi's built-in Bluetooth has call-audio problems."]]},
+ {id:"p3",t:"Add the screen",c:60,cost:"~$60 (+$15–30 optional)",
+  goal:"Turn the Pi into a standalone caption box that boots straight into a fullscreen caption display. No PC needed.",
+  done:"Captions are readable at arm's length, and the box starts by itself when plugged in.",
+  have:"Reuse: everything from Phases 1–2. Input is still the cell phone.",
+  items:[
+   ["Raspberry Pi Touch Display 2, 7-inch",1,"$60","MC","One ribbon cable, powered from the Pi. Budget option: the 5-inch at $40."],
+   ["Stand or case for Touch Display 2 (optional)",1,"$15–30","MC / Amazon","Or 3D-print one later."]]},
+ {id:"p4",t:"Landline tap board",c:141,cost:"~$141 + ~$110 tools (+$28 if wired cell)",
+  goal:"Build the test bench and the tap board, so captions come from a corded phone's handset cord. The UCA222 comes in here to digitize the tap board's output.",
+  done:"All the level checks in Bring-up pass, and speech into Phone A shows up as captions on the screen.",
+  have:"Reuse: the Pi and the screen.",
+  items:[
+   {h:"Audio input"},
+   ["Behringer UCA222 new, or a used UCA202",1,"$30 / $15–20","MC / Amazon / eBay","Stereo line-in that turns the tap board's analog signal into digital audio for the Pi."],
+   ["2× RCA male to 3.5 mm stereo cable",1,"$5","MC","Cut off the 3.5 mm end and solder the RCA leads to the board."],
+   {h:"Test bench"},
+   ["Basic corded phone with detachable coiled handset cord",2,"$12–20 ea","MC","Phone B is the grandparents' phone (big buttons if possible). Phone A is the caller."],
+   ["Spare coiled handset cord (4P4C)",1,"$5","MC","Cut in half for the handset pass-through."],
+   ["4P4C handset cord coupler (female–female)",1,"$3","MC",""],
+   ["RJ11 telephone line cord, 6–7 ft",2,"$3–4 ea","MC","Cut for the loop box."],
+   ["12 V DC 1 A wall adapter, 2.1 mm barrel",1,"$10","MC","Loop box power."],
+   ["2.1 mm barrel jack to screw-terminal adapter",1,"$3","MC",""],
+   {h:"Wired cell pass-through (only if Bluetooth falls short, ~$28)"},
+   ["USB-C to 3.5 mm adapter with mic support",1,"$9–15","MC","Apple or Samsung branded are most reliable. Lightning for iPhone 14 or older."],
+   ["Wired earbuds with inline mic (TRRS)",1,"$10","MC","The listener wears these."],
+   ["3.5 mm TRRS (4-pole) male–female extension cable",1,"$6","MC","Must be 4-pole. Cut in half for the pass-through."],
+   {h:"Tap board components (one Mouser order, ~$25 with shipping)"},
+   ["600:600 Ω audio transformer, through-hole (e.g. Xicon 42TL013-RC)",5,"$2–4 ea","Mouser","4 plus 1 spare. Check the datasheet's isolation rating."],
+   ["1 µF film capacitor, 100 V (WIMA MKS2 / Kemet R82)",6,"$0.50 ea","Mouser","4 plus 2 spares. Non-polarized."],
+   ["1N4148 diode",10,"$0.50","Mouser",""],
+   ["2.2 kΩ ¼ W resistor",10,"$1","Mouser",""],
+   ["10 kΩ ¼ W resistor",10,"$1","Mouser",""],
+   ["1 kΩ ¼ W resistor",5,"$0.50","Mouser",""],
+   ["10 kΩ trimmer pot (Bourns 3362P)",3,"$0.50 ea","Mouser","2 plus 1 spare."],
+   ["DPDT toggle switch",1,"$2–4","Mouser / MC",""],
+   ["100 Ω 2 W resistor",2,"$0.60","Mouser","For the loop box."],
+   {h:"Board and wiring"},
+   ["Perfboard / perma-proto board, half size or larger",2,"$5","MC",""],
+   ["22 AWG solid hookup wire kit",1,"$10","MC",""],
+   ["Heat-shrink tubing assortment",1,"$6","MC",""],
+   {h:"Tools (one-time, ~$110)"},
+   ["Pinecil V2 soldering iron",1,"$26","MC","Needs a USB-C PD charger (45 W or more). Alternative: Weller WLC100, about $45."],
+   ["Solder, 63/37 rosin core, 0.031 in",1,"$10","MC","Kester or MG Chemicals."],
+   ["Flux pen",1,"$8","MC",""],
+   ["Brass-wool tip cleaner",1,"$8","MC",""],
+   ["Digital multimeter",1,"$15–25","MC","Required to find the handset pinout."],
+   ["Flush cutters and wire strippers",1,"$15","MC",""],
+   ["Helping hands / PCB holder",1,"$10","MC",""],
+   ["Desoldering braid",1,"$5","MC",""]]},
+ {id:"p5",t:"Ready for Seoul",c:31,cost:"~$31",
+  goal:"Package the box so it survives the trip and runs on Korean power.",
+  done:"The box is closed up, runs from a Korean outlet, and you have a backup card.",
+  have:"Reuse: the finished box from Phase 4.",
+  items:[
+   ["Project box or enclosure",1,"$8–15","MC","Or 3D-print one that holds the screen."],
+   ["Type C/F plug adapter (US → Korea)",1,"$5","MC / Amazon","The Pi supply accepts 100–240 V, so only a plug adapter is needed."],
+   ["Spare microSD card with a backup image",1,"$8–12","MC","Family in Seoul can swap it in if the card fails."],
+   ["Spare 4P4C coupler and coiled handset cord",1,"$8","MC","Handset cords wear out, and this makes the fix easy."]]},
+];
+const KEY="cc_call_parts_v2", FKEY="cc_call_phase";
+let ticks={}; try{ticks=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ticks={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const whereTag=w=>`<span class="tag ${/Mouser/.test(w)?'m':''}">${esc(w)}</span>`;
+const host=document.getElementById("parts");
+// summary
+let run=0, sum=`<tr><th>Phase</th><th>Goal</th><th class="num">This phase</th><th class="num">Running total</th></tr>`;
+PHASES.forEach((p,i)=>{run+=p.c;sum+=`<tr data-ph="${p.id}"><td class="mono">${i+1}</td><td>${esc(p.t)}</td><td class="num">${esc(p.cost)}</td><td class="num">~$${run}</td></tr>`;});
+sum+=`<tr><td></td><td class="hint" colspan="3">Running totals leave out optional items and the ~$110 of tools bought in Phase 4.</td></tr>`;
+document.getElementById("phase-sum").innerHTML=sum;
+// phases
+let html="";
+PHASES.forEach((p,i)=>{
+  html+=`<div class="phase" data-ph="${p.id}"><div class="phase-head"><h3>Phase ${i+1} · ${esc(p.t)}</h3><span class="cost">${esc(p.cost)} · <span data-cnt="${p.id}"></span></span></div>
+  <p>${esc(p.goal)}</p><p class="done-when"><strong>Done when:</strong> ${esc(p.done)}</p><p class="hint">${esc(p.have)}</p>
+  ${p.items.length?'':'<p class="hint"><strong>Nothing to buy for this phase.</strong></p>'}<div class="tbl" ${p.items.length?'':'hidden'}><table class="parts"><tr><th></th><th>Item</th><th class="num">Qty</th><th class="num">~Price</th><th>Where</th><th>Notes</th></tr>`;
+  p.items.forEach((it,ii)=>{
+    if(it.h){html+=`<tr class="sub"><td colspan="6">${esc(it.h)}</td></tr>`;return;}
+    const id=`${p.id}-${ii}`, on=!!ticks[id];
+    html+=`<tr class="${on?'done':''}"><td class="chk"><input type="checkbox" id="${id}" data-ph="${p.id}" ${on?'checked':''} aria-label="${esc(it[0])}"></td><td><label for="${id}">${esc(it[0])}</label></td><td class="num">${it[1]}</td><td class="num">${esc(it[2])}</td><td>${whereTag(it[3])}</td><td>${esc(it[4])}</td></tr>`;});
+  html+=`</table></div></div>`;
+});
+host.innerHTML=html;
+const boxes=[...host.querySelectorAll("input[type=checkbox]")];
+function upd(){
+  const n=boxes.filter(b=>b.checked).length;
+  document.getElementById("count").textContent=`${n} / ${boxes.length}`;
+  document.getElementById("meter").style.width=(100*n/boxes.length)+"%";
+  PHASES.forEach(p=>{const bs=boxes.filter(b=>b.dataset.ph===p.id);document.querySelector(`[data-cnt="${p.id}"]`).textContent=`${bs.filter(b=>b.checked).length}/${bs.length} bought`;});
+}
+host.addEventListener("change",e=>{const b=e.target;if(b.type!=="checkbox")return;ticks[b.id]=b.checked;b.closest("tr").classList.toggle("done",b.checked);save();upd();});
+document.getElementById("reset").addEventListener("click",()=>{ticks={};save();boxes.forEach(b=>{b.checked=false;b.closest("tr").classList.remove("done")});upd();});
+// phase filter
+const chips=document.getElementById("chips");
+chips.innerHTML=`<button type="button" data-f="all">All phases</button>`+PHASES.map((p,i)=>`<button type="button" data-f="${p.id}">${i+1} · ${esc(p.t)}</button>`).join("");
+function setFilter(f){
+  chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===f)));
+  host.querySelectorAll(".phase").forEach(el=>{el.hidden=(f!=="all"&&el.dataset.ph!==f)});
+  document.querySelectorAll("#phase-sum tr[data-ph]").forEach(r=>r.classList.toggle("cur",r.dataset.ph===f));
+  try{localStorage.setItem(FKEY,f)}catch(e){}
+}
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setFilter(b.dataset.f);});
+let f0="all"; try{f0=localStorage.getItem(FKEY)||"all"}catch(e){}
+setFilter(PHASES.some(p=>p.id===f0)?f0:"all");
+upd();
+
+const VIEWS=["overview","wiring","schematics","parts","bringup"];
+function route(){const v=(location.hash||"").slice(1);const cur=VIEWS.includes(v)?v:"overview";
+  VIEWS.forEach(n=>{document.getElementById("v-"+n).hidden=(n!==cur)});
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
+route();
+</script>
